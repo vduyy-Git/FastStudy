@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "D:/OnThiTracNghiem",
+  "configFile": null,
+  "mode": "development",
+  "pid": 16020,
+  "startTime": "win32:639331265361116553",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}
