@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Bookmark,
   CheckCircle2,
   Clock,
   Flag,
@@ -13,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { SAMPLE_ANSWERS_TEXT, SAMPLE_QUESTIONS_TEXT } from '../data/sampleQuiz';
 import { api } from '../services/api';
 import { parseAnswerKey, parseQuestions } from '../utils/quizParser';
+import { readQuizFileText } from '../utils/readQuizFile';
 
 function formatTimer(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -43,6 +43,9 @@ export default function MockExamPage() {
 
   const [availableExams, setAvailableExams] = useState([]);
   const [selectedExamId, setSelectedExamId] = useState(examId || 'sample');
+  const [customFileText, setCustomFileText] = useState('');
+  const [customFileName, setCustomFileName] = useState('');
+  const [customAnswersText, setCustomAnswersText] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(15);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
 
@@ -62,20 +65,29 @@ export default function MockExamPage() {
   // Load exam list from Kho đề
   useEffect(() => {
     api
-      .listExamSets({ limit: 30 })
+      .listExamSets({ limit: 50 })
       .then((res) => {
-        setAvailableExams(res.data || []);
+        const list = res.data || [];
+        setAvailableExams(list);
+        if (examId) {
+          const matched = list.find((ex) => ex.id === examId);
+          if (matched?.default_duration_minutes) {
+            setDurationMinutes(matched.default_duration_minutes);
+          }
+        }
       })
       .catch(() => {
         // Offline or backend not running -> sample exam still works
       });
-  }, []);
-
-  useEffect(() => {
-    if (examId) {
-      setSelectedExamId(examId);
-    }
   }, [examId]);
+
+  const handleSelectExamChange = (nextId) => {
+    setSelectedExamId(nextId);
+    const matched = availableExams.find((ex) => ex.id === nextId);
+    if (matched?.default_duration_minutes) {
+      setDurationMinutes(matched.default_duration_minutes);
+    }
+  };
 
   const handleSubmitExam = async () => {
     if (phase !== 'running') return;
@@ -90,17 +102,19 @@ export default function MockExamPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Countdown timer
+  // Countdown timer: auto-submits when secondsLeft reaches 0
   useEffect(() => {
-    if (phase !== 'running') return;
-    if (secondsLeft <= 0) {
-      handleSubmitExam();
-      return;
-    }
+    if (phase !== 'running') return undefined;
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => prev - 1);
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => clearInterval(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'running' && secondsLeft === 0) {
+      handleSubmitExam();
+    }
   });
 
   const handleStartExam = async () => {
@@ -109,6 +123,7 @@ export default function MockExamPage() {
     try {
       let loadedQuestions = [];
       let loadedTitle = 'Đề thi thử mẫu';
+      let effectiveMinutes = Math.max(1, Number(durationMinutes) || 15);
       let nextAttemptId = null;
 
       if (selectedExamId === 'sample') {
@@ -120,10 +135,24 @@ export default function MockExamPage() {
           options: q.options,
           correctKey: ansMap[q.number] || ansMap[idx + 1] || '',
         }));
+      } else if (selectedExamId === 'upload') {
+        const parsed = parseQuestions(customFileText);
+        const ansMap = parseAnswerKey(customAnswersText);
+        loadedTitle = customFileName ? `Thi thử: ${customFileName}` : 'Đề thi thử tải lên';
+        loadedQuestions = parsed.map((q, idx) => ({
+          id: String(q.id),
+          question: q.question,
+          options: q.options,
+          correctKey: ansMap[q.number] || ansMap[idx + 1] || '',
+        }));
       } else {
         const detailRes = await api.getExamSetDetail(selectedExamId);
         const exam = detailRes.data;
         loadedTitle = exam.title;
+        if (exam.default_duration_minutes) {
+          effectiveMinutes = exam.default_duration_minutes;
+          setDurationMinutes(exam.default_duration_minutes);
+        }
         loadedQuestions = (exam.questions || []).map((q) => {
           const correctOpt = q.options.find((o) => o.is_correct);
           return {
@@ -155,7 +184,7 @@ export default function MockExamPage() {
       setSelections({});
       setFlaggedIds({});
       setAttemptId(nextAttemptId);
-      setSecondsLeft(Number(durationMinutes) * 60);
+      setSecondsLeft(effectiveMinutes * 60);
       setPhase('running');
     } catch (err) {
       setError(err.message || 'Không thể bắt đầu bài thi thử');
@@ -223,9 +252,10 @@ export default function MockExamPage() {
               <select
                 className="select"
                 value={selectedExamId}
-                onChange={(e) => setSelectedExamId(e.target.value)}
+                onChange={(e) => handleSelectExamChange(e.target.value)}
               >
                 <option value="sample">Đề thi thử mẫu (5 câu)</option>
+                <option value="upload">Tải đề từ file Word (.docx)</option>
                 {availableExams.map((ex) => (
                   <option key={ex.id} value={ex.id}>
                     {ex.title} ({ex.question_count} câu)
@@ -234,19 +264,65 @@ export default function MockExamPage() {
               </select>
             </div>
 
+            {selectedExamId === 'upload' && (
+              <>
+                <div className="field-group">
+                  <label className="field-label">Chọn file Word (.docx) *</label>
+                  <input
+                    type="file"
+                    accept=".docx"
+                    className="input"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setError('');
+                      setLoading(true);
+                      try {
+                        const text = await readQuizFileText(file);
+                        setCustomFileText(text);
+                        setCustomFileName(file.name);
+                      } catch (err) {
+                        setError(err.message || 'Không thể đọc file Word');
+                      } finally {
+                        setLoading(false);
+                      }
+                    }}
+                  />
+                  {customFileName && (
+                    <p className="field-hint" style={{ color: 'var(--success)' }}>
+                      Đã đọc: {customFileName} ({parseQuestions(customFileText).length} câu hỏi)
+                    </p>
+                  )}
+                </div>
+                <div className="field-group">
+                  <label className="field-label">Bảng đáp án (1. A, 2. B hoặc A B C D)</label>
+                  <textarea
+                    className="textarea"
+                    style={{ minHeight: 90 }}
+                    value={customAnswersText}
+                    onChange={(e) => setCustomAnswersText(e.target.value)}
+                    placeholder={`Ví dụ:\n1. C\n2. B\n3. D`}
+                  />
+                </div>
+              </>
+            )}
+
             <div className="field-group">
               <label className="field-label">Thời gian làm bài (phút)</label>
-              <select
-                className="select"
+              <input
+                type="number"
+                min={1}
+                max={300}
+                className="input"
                 value={durationMinutes}
-                onChange={(e) => setDurationMinutes(Number(e.target.value))}
-              >
-                <option value={5}>5 phút (Thi nhanh)</option>
-                <option value={15}>15 phút</option>
-                <option value={30}>30 phút</option>
-                <option value={45}>45 phút</option>
-                <option value={60}>60 phút</option>
-              </select>
+                disabled={selectedExamId !== 'sample' && selectedExamId !== 'upload'}
+                onChange={(e) => setDurationMinutes(Math.max(1, Number(e.target.value) || 1))}
+              />
+              {selectedExamId !== 'sample' && selectedExamId !== 'upload' && (
+                <p className="field-hint">
+                  Tự động lấy đúng thời gian đã cài đặt của bộ đề ({durationMinutes} phút).
+                </p>
+              )}
             </div>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.92rem' }}>
@@ -349,7 +425,7 @@ export default function MockExamPage() {
                           onClick={() => toggleFlag(q.id)}
                           title="Đánh dấu xem lại"
                         >
-                          <Bookmark size={14} />
+                          <Flag size={14} />
                         </button>
                       ) : (
                         <span className={`question-badge ${isCorrect ? 'correct' : 'wrong'}`}>

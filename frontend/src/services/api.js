@@ -94,6 +94,11 @@ export const api = {
     return request(`/exam-sets?${params.toString()}`);
   },
   getExamSetDetail: (id) => request(`/exam-sets/${id}`),
+  extractWordText: (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request('/exam-sets/extract-word', { method: 'POST', body: fd, isFormData: true });
+  },
   importExamSetFormData: (formData) =>
     request('/exam-sets/import', { method: 'POST', body: formData, isFormData: true }),
   importExamSetJson: (data) => request('/exam-sets/import', { method: 'POST', body: data }),

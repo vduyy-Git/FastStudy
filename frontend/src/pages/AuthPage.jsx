@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { LogIn, UserPlus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 export default function AuthPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, register, loginWithGoogle, isAuthenticated } = useAuth();
+  const redirectTarget = location.state?.from || '/';
 
   const [mode, setMode] = useState('login');
   const [fullName, setFullName] = useState('');
@@ -19,9 +21,9 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(redirectTarget, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, redirectTarget]);
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
@@ -36,7 +38,7 @@ export default function AuthPage() {
           setLoading(true);
           try {
             await loginWithGoogle(response.credential);
-            navigate('/', { replace: true });
+            navigate(redirectTarget, { replace: true });
           } catch (err) {
             setError(err.message || 'Đăng nhập bằng Google thất bại');
           } finally {
@@ -65,7 +67,7 @@ export default function AuthPage() {
     script.defer = true;
     script.onload = initGoogleButton;
     document.body.appendChild(script);
-  }, [loginWithGoogle, navigate]);
+  }, [loginWithGoogle, navigate, redirectTarget]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,7 +79,7 @@ export default function AuthPage() {
       } else {
         await register({ fullName, email, password });
       }
-      navigate('/', { replace: true });
+      navigate(redirectTarget, { replace: true });
     } catch (err) {
       setError(err.message || 'Thao tác thất bại');
     } finally {
@@ -111,6 +113,12 @@ export default function AuthPage() {
               Đăng ký
             </button>
           </div>
+
+          {location.state?.from && !error && (
+            <div className="alert" style={{ background: 'var(--primary-soft)', color: 'var(--primary)', border: '1px solid #c7d2fe' }}>
+              Vui lòng đăng nhập để truy cập Kho đề và Thi thử.
+            </div>
+          )}
 
           {error && <div className="alert alert-error">{error}</div>}
 

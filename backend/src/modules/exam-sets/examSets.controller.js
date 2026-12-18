@@ -17,6 +17,11 @@ export const examSetsController = {
     return ApiResponse.ok(examSet, 'Lấy chi tiết bộ đề thành công').send(res);
   }),
 
+  extractWord: asyncHandler(async (req, res) => {
+    const result = await examSetsService.extractWordText(req.file);
+    return ApiResponse.ok(result, 'Đọc nội dung file Word thành công').send(res);
+  }),
+
   import: asyncHandler(async (req, res) => {
     const created = await examSetsService.importExamSet({
       body: req.body,

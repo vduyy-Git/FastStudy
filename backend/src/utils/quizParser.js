@@ -55,7 +55,7 @@ export function parseQuestions(rawText) {
 
   for (const line of lines) {
     if (!line) {
-      if (current && current.options.length >= 2) pushCurrent();
+      // Blank lines frequently appear between options (A, B, C, D) in Word (.docx) exports.
       continue;
     }
 

@@ -9,14 +9,15 @@ import {
   Flag,
   KeyRound,
   RotateCcw,
-  Sparkles,
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { SAMPLE_ANSWERS_TEXT, SAMPLE_QUESTIONS_TEXT } from '../data/sampleQuiz';
 import { api } from '../services/api';
 import { parseAnswerKey, parseQuestions } from '../utils/quizParser';
+import { readQuizFileText } from '../utils/readQuizFile';
 
 const STORAGE_KEY = 'faststudy_practice_state_v1';
 
@@ -39,6 +40,8 @@ function loadSavedState() {
 
 export default function FastStudyPage() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const saved = useMemo(() => loadSavedState(), []);
 
   const [rawQuestions, setRawQuestions] = useState(
@@ -59,6 +62,8 @@ export default function FastStudyPage() {
   const [savePublic, setSavePublic] = useState(true);
   const [savingToBank, setSavingToBank] = useState(false);
   const [saveMessage, setSaveMessage] = useState(null);
+  const [fileLoading, setFileLoading] = useState(false);
+  const [fileError, setFileError] = useState('');
 
   const quizSectionRef = useRef(null);
   const summarySectionRef = useRef(null);
@@ -114,16 +119,20 @@ export default function FastStudyPage() {
     };
   }, [rawQuestions, rawAnswers]);
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const text = typeof event.target?.result === 'string' ? event.target.result : '';
-      if (text) setRawQuestions(text);
-    };
-    reader.readAsText(file, 'UTF-8');
     e.target.value = '';
+    if (!file) return;
+    setFileError('');
+    setFileLoading(true);
+    try {
+      const text = await readQuizFileText(file);
+      if (text) setRawQuestions(text);
+    } catch (err) {
+      setFileError(err.message || 'Không thể đọc file');
+    } finally {
+      setFileLoading(false);
+    }
   };
 
   const handleStartQuiz = () => {
@@ -233,7 +242,7 @@ export default function FastStudyPage() {
         {quizItems.length > 0 && (
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-primary btn-sm"
             onClick={() => setIsInputCollapsed((v) => !v)}
           >
             {isInputCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
@@ -243,137 +252,136 @@ export default function FastStudyPage() {
       </div>
 
       {/* Compact Input Card */}
-      <section className="section-card">
-        <div className="section-header">
-          <h2 className="section-title">
-            <ClipboardList size={18} color="var(--primary)" />
-            Nhập tài liệu câu hỏi &amp; đáp án
-          </h2>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".txt,.md"
-              style={{ display: 'none' }}
-              onChange={handleFileUpload}
-            />
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <FileUp size={15} />
-              Tải .txt
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setRawQuestions(SAMPLE_QUESTIONS_TEXT);
-                setRawAnswers(SAMPLE_ANSWERS_TEXT);
-              }}
-            >
-              <Sparkles size={15} />
-              Đề mẫu
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setRawQuestions('');
-                setRawAnswers('');
-                setQuizItems([]);
-                setSelections({});
-                setShowSummary(false);
-                setIsInputCollapsed(false);
-              }}
-            >
-              <Trash2 size={15} />
-              Xoá
-            </button>
+      {!isInputCollapsed && (
+        <section className="section-card">
+          <div className="section-header">
+            <h2 className="section-title">
+              <ClipboardList size={18} color="var(--primary)" />
+              Nhập tài liệu câu hỏi &amp; đáp án
+            </h2>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".docx"
+                style={{ display: 'none' }}
+                onChange={handleFileUpload}
+              />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={fileLoading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <FileUp size={15} />
+                {fileLoading ? 'Đang đọc Word...' : 'Tải file Word'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setRawQuestions('');
+                  setRawAnswers('');
+                  setQuizItems([]);
+                  setSelections({});
+                  setShowSummary(false);
+                  setIsInputCollapsed(false);
+                }}
+              >
+                <Trash2 size={15} />
+                Xoá
+              </button>
+            </div>
           </div>
-        </div>
 
-        {!isInputCollapsed && (
-          <>
-            <div className="input-grid">
-              <div className="field-group">
-                <label htmlFor="questions-input" className="field-label">
-                  Tài liệu câu hỏi (A, B, C, D)
-                </label>
-                <p className="field-hint">
-                  Ví dụ: <code>Câu 1: Đề câu 1</code> rồi các dòng <code>A. Đáp án a</code>{' '}
-                  <code>B. Đáp án b</code> <code>C. Đáp án c</code> <code>D. Đáp án d</code>
-                </p>
-                <textarea
-                  id="questions-input"
-                  className="textarea"
-                  value={rawQuestions}
-                  onChange={(e) => setRawQuestions(e.target.value)}
-                  placeholder={`Ví dụ:\nCâu 1: Đề câu 1\nA. Đáp án a\nB. Đáp án b\nC. Đáp án c\nD. Đáp án d`}
-                />
-              </div>
-
-              <div className="field-group">
-                <label htmlFor="answers-input" className="field-label">
-                  <KeyRound size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-                  Form nhập đáp án
-                </label>
-                <p className="field-hint">
-                  Hỗ trợ: <code>1. C, 2. B</code> hoặc <code>1C 2B</code> hoặc <code>C B D A</code>.
-                </p>
-                <textarea
-                  id="answers-input"
-                  className="textarea"
-                  value={rawAnswers}
-                  onChange={(e) => setRawAnswers(e.target.value)}
-                  placeholder={`Ví dụ:\n1. C\n2. B\n3. D\n4. A\n5. B`}
-                />
-              </div>
+          {fileError && (
+            <div className="alert alert-error" style={{ marginTop: 12, marginBottom: 0 }}>
+              {fileError}
+            </div>
+          )}
+          <div className="input-grid">
+            <div className="field-group">
+              <label htmlFor="questions-input" className="field-label">
+                Tài liệu câu hỏi (A, B, C, D)
+              </label>
+              <p className="field-hint">
+                Ví dụ: <code>Câu 1: Đề câu 1</code> rồi các dòng <code>A. Đáp án a</code>{' '}
+                <code>B. Đáp án b</code> <code>C. Đáp án c</code> <code>D. Đáp án d</code>
+              </p>
+              <textarea
+                id="questions-input"
+                className="textarea"
+                value={rawQuestions}
+                onChange={(e) => setRawQuestions(e.target.value)}
+                placeholder={`Ví dụ:\nCâu 1: Đề câu 1\nA. Đáp án a\nB. Đáp án b\nC. Đáp án c\nD. Đáp án d`}
+              />
             </div>
 
-            <div className="input-footer">
-              <div className="status-pills">
-                <span className={`status-pill ${parsedPreview.totalQuestions > 0 ? 'ok' : ''}`}>
-                  Nhận diện: {parsedPreview.totalQuestions} câu
-                </span>
-                <span
-                  className={`status-pill ${
-                    parsedPreview.totalQuestions > 0 &&
-                    parsedPreview.matchedAnswersCount === parsedPreview.totalQuestions
-                      ? 'ok'
-                      : parsedPreview.matchedAnswersCount > 0
-                        ? 'warn'
-                        : ''
-                  }`}
-                >
-                  Khớp đáp án: {parsedPreview.matchedAnswersCount}/{parsedPreview.totalQuestions}
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={parsedPreview.totalQuestions === 0}
-                  onClick={() => setShowSaveModal(true)}
-                >
-                  <BookmarkPlus size={16} />
-                  Lưu vào Kho đề
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={parsedPreview.totalQuestions === 0}
-                  onClick={handleStartQuiz}
-                >
-                  Bắt đầu làm bài
-                </button>
-              </div>
+            <div className="field-group">
+              <label htmlFor="answers-input" className="field-label">
+                <KeyRound size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                Form nhập đáp án
+              </label>
+              <p className="field-hint">
+                Hỗ trợ: <code>1. C, 2. B</code> hoặc <code>1C 2B</code> hoặc <code>C B D A</code>.
+              </p>
+              <textarea
+                id="answers-input"
+                className="textarea"
+                value={rawAnswers}
+                onChange={(e) => setRawAnswers(e.target.value)}
+                placeholder={`Ví dụ:\n1. C\n2. B\n3. D\n4. A\n5. B`}
+              />
             </div>
-          </>
-        )}
-      </section>
+          </div>
+
+          <div className="input-footer">
+            <div className="status-pills">
+              <span className={`status-pill ${parsedPreview.totalQuestions > 0 ? 'ok' : ''}`}>
+                Nhận diện: {parsedPreview.totalQuestions} câu
+              </span>
+              <span
+                className={`status-pill ${
+                  parsedPreview.totalQuestions > 0 &&
+                  parsedPreview.matchedAnswersCount === parsedPreview.totalQuestions
+                    ? 'ok'
+                    : parsedPreview.matchedAnswersCount > 0
+                      ? 'warn'
+                      : ''
+                }`}
+              >
+                Khớp đáp án: {parsedPreview.matchedAnswersCount}/{parsedPreview.totalQuestions}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={parsedPreview.totalQuestions === 0}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    navigate('/auth', { state: { from: '/' } });
+                    return;
+                  }
+                  setShowSaveModal(true);
+                }}
+              >
+                <BookmarkPlus size={16} />
+                Lưu vào Kho đề
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={parsedPreview.totalQuestions === 0}
+                onClick={handleStartQuiz}
+              >
+                Bắt đầu làm bài
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Quiz Section */}
       {quizItems.length > 0 && (

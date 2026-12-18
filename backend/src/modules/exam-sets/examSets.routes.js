@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { optionalAuth, requireAuth } from '../../middlewares/authMiddleware.js';
+import { requireAuth } from '../../middlewares/authMiddleware.js';
 import { uploadDocx } from '../../middlewares/uploadMiddleware.js';
 import { validate } from '../../middlewares/validateMiddleware.js';
 import { examSetsController } from './examSets.controller.js';
@@ -11,11 +11,12 @@ import {
 
 const router = Router();
 
-router.get('/', optionalAuth, validate(listExamSetsSchema), examSetsController.list);
-router.get('/:id', optionalAuth, validate(examSetIdParamSchema), examSetsController.detail);
+router.get('/', requireAuth, validate(listExamSetsSchema), examSetsController.list);
+router.post('/extract-word', uploadDocx.single('file'), examSetsController.extractWord);
+router.get('/:id', requireAuth, validate(examSetIdParamSchema), examSetsController.detail);
 router.post(
   '/import',
-  optionalAuth,
+  requireAuth,
   uploadDocx.single('file'),
   validate(importExamSetSchema),
   examSetsController.import

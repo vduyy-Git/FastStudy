@@ -24,6 +24,21 @@ export const examSetsService = {
     return examSet;
   },
 
+  async extractWordText(file) {
+    if (!file) {
+      throw new BadRequestException('Vui lòng chọn file Word (.docx)');
+    }
+    const extracted = await mammoth.extractRawText({ buffer: file.buffer });
+    const rawText = (extracted.value || '').trim();
+    if (!rawText) {
+      throw new BadRequestException('Không tìm thấy nội dung văn bản trong file Word này');
+    }
+    return {
+      fileName: file.originalname,
+      rawText,
+    };
+  },
+
   async importExamSet({ body, file, user }) {
     let rawQuestionsText = body.rawQuestionsText || '';
     let sourceType = 'raw_text';

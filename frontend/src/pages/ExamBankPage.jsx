@@ -29,7 +29,6 @@ export default function ExamBankPage() {
   const [uploadMode, setUploadMode] = useState('docx'); // 'docx' | 'text'
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [tags, setTags] = useState('');
   const [duration, setDuration] = useState(45);
   const [isPublic, setIsPublic] = useState(true);
   const [docxFile, setDocxFile] = useState(null);
@@ -79,7 +78,7 @@ export default function ExamBankPage() {
         fd.append('file', docxFile);
         fd.append('title', title.trim());
         fd.append('description', description.trim());
-        fd.append('tags', tags);
+        fd.append('tags', '');
         fd.append('defaultDurationMinutes', String(duration));
         fd.append('isPublic', String(isPublic));
         fd.append('rawAnswersText', rawAnswersText);
@@ -88,7 +87,7 @@ export default function ExamBankPage() {
         await api.importExamSetJson({
           title: title.trim(),
           description: description.trim(),
-          tags,
+          tags: [],
           defaultDurationMinutes: Number(duration),
           isPublic,
           rawQuestionsText,
@@ -99,7 +98,6 @@ export default function ExamBankPage() {
       setShowUploadModal(false);
       setTitle('');
       setDescription('');
-      setTags('');
       setDocxFile(null);
       setRawQuestionsText('');
       setRawAnswersText('');
@@ -316,25 +314,15 @@ export default function ExamBankPage() {
             </div>
 
             <form onSubmit={handleUploadSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="field-group">
-                <label className="field-label">Tên bộ đề *</label>
-                <input
-                  className="input"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ví dụ: Đề thi thử Lập trình Web 2026"
-                />
-              </div>
-
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', gap: 12 }}>
                 <div className="field-group">
-                  <label className="field-label">Thẻ / Môn học (cách nhau dấu phẩy)</label>
+                  <label className="field-label">Tên bộ đề *</label>
                   <input
                     className="input"
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
-                    placeholder="CNTT, React, JavaScript"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Ví dụ: Đề thi thử Lập trình Web 2026"
                   />
                 </div>
                 <div className="field-group">

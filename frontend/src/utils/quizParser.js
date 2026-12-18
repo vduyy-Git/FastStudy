@@ -64,10 +64,8 @@ export function parseQuestions(rawText) {
 
   for (const line of lines) {
     if (!line) {
-      // Blank line can separate questions if the current one already has options
-      if (current && current.options.length >= 2) {
-        pushCurrent();
-      }
+      // Blank lines frequently appear between options (A, B, C, D) in Word (.docx) exports.
+      // Do not finalize the question here; the next question header or non-option text will close it.
       continue;
     }
 
