@@ -864,26 +864,31 @@
 
 @media (max-width: 640px) {
   .fc-stage {
-    gap: 8px;
+    gap: 6px;
+    margin: 0 auto 12px;
   }
 
   .fc-prev-btn {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
 
   .fc-stage-spacer {
-    width: 38px;
+    width: 32px;
   }
 
   .fc-card-scene,
   .fc-card-inner,
   .fc-card-face {
-    min-height: 360px;
+    min-height: clamp(460px, 60dvh, 540px);
   }
 
   .fc-card-face {
-    padding: 18px 18px 22px;
+    padding: 16px 16px 18px;
+  }
+
+  .fc-dashed-divider {
+    margin: 10px 0;
   }
 
   .fc-kanji-hero {
