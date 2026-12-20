@@ -47,10 +47,11 @@ export default function AuthPage() {
         },
       });
       googleBtnRef.current.innerHTML = '';
+      const btnWidth = Math.min(380, Math.max(200, googleBtnRef.current.clientWidth || 300));
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: 'outline',
         size: 'large',
-        width: 380,
+        width: btnWidth,
         text: 'continue_with',
         locale: 'vi',
       });
@@ -170,7 +171,17 @@ export default function AuthPage() {
           <div className="divider-text">hoặc</div>
 
           {GOOGLE_CLIENT_ID ? (
-            <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
+            <div
+              ref={googleBtnRef}
+              style={{
+                width: '100%',
+                maxWidth: 380,
+                margin: '0 auto',
+                display: 'flex',
+                justifyContent: 'center',
+                overflow: 'hidden',
+              }}
+            />
           ) : (
             <button
               type="button"

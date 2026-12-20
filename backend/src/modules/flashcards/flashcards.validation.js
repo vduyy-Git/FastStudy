@@ -4,8 +4,8 @@ const categoryEnum = z.enum(['kanji', 'vocab', 'grammar'], {
   errorMap: () => ({ message: 'Mục học phải là kanji, vocab hoặc grammar' }),
 });
 
-const levelEnum = z.enum(['basic', 'n5', 'n4', 'n3', 'n2', 'n1'], {
-  errorMap: () => ({ message: 'Cấp độ phải là basic, n5, n4, n3, n2 hoặc n1' }),
+const levelEnum = z.enum(['n5', 'n4', 'n3', 'n2', 'n1'], {
+  errorMap: () => ({ message: 'Cấp độ phải là n5, n4, n3, n2 hoặc n1' }),
 });
 
 const uuidSchema = z.string().uuid('flashcardId phải là UUID hợp lệ');

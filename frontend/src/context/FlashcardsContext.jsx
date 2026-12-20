@@ -6,7 +6,7 @@ export function FlashcardsProvider({ children }) {
   const [navState, setNavState] = useState({
     mode: 'learn',
     category: 'kanji',
-    level: 'basic',
+    level: 'n5',
     reviewSummary: { kanji: 0, vocab: 0, grammar: 0 },
   });
 

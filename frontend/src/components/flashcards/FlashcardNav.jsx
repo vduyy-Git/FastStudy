@@ -8,7 +8,6 @@ export const FLASHCARD_CATEGORIES = [
 ];
 
 export const FLASHCARD_LEVELS = [
-  { key: 'basic', label: 'Cơ bản' },
   { key: 'n5', label: 'N5' },
   { key: 'n4', label: 'N4' },
   { key: 'n3', label: 'N3' },
@@ -98,7 +97,6 @@ export default function FlashcardNav({
                     }}
                   >
                     <span>{lvl.label}</span>
-                    {lvl.key === 'basic' && <span className="fc-dropdown-sub">Nhập môn</span>}
                   </button>
                 );
               })}

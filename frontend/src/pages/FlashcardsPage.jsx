@@ -41,7 +41,7 @@ export default function FlashcardsPage() {
 
   const [mode, setMode] = useState('learn'); // 'learn' | 'review'
   const [category, setCategory] = useState('kanji');
-  const [level, setLevel] = useState('basic');
+  const [level, setLevel] = useState('n5');
 
   const [cards, setCards] = useState([]);
   const [totalCardsInLevel, setTotalCardsInLevel] = useState(0);
