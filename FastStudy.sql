@@ -176,3 +176,50 @@ CREATE INDEX idx_wrong_stats_user_top
 
 CREATE INDEX idx_exam_sets_tags_gin ON exam_sets USING GIN (tags);
 CREATE INDEX idx_attempt_answers_snapshot_gin ON attempt_answers USING GIN (question_snapshot);
+
+
+-- =========================================================
+-- 6. FLASHCARDS - HỌC TIẾNG NHẬT
+-- =========================================================
+CREATE TABLE IF NOT EXISTS flashcards (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    category    VARCHAR(20) NOT NULL CHECK (category IN ('kanji', 'vocab', 'grammar')),
+    level       VARCHAR(20) NOT NULL CHECK (level IN ('basic', 'n5', 'n4', 'n3', 'n2', 'n1')),
+    order_index INT NOT NULL DEFAULT 0,
+    front_main  TEXT NOT NULL,
+    back_main   TEXT NOT NULL,
+    metadata    JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (category, level, order_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_flashcards_cat_lvl_order
+    ON flashcards (category, level, order_index);
+
+CREATE TABLE IF NOT EXISTS user_flashcard_progress (
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id                     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    category                    VARCHAR(20) NOT NULL CHECK (category IN ('kanji', 'vocab', 'grammar')),
+    level                       VARCHAR(20) NOT NULL CHECK (level IN ('basic', 'n5', 'n4', 'n3', 'n2', 'n1')),
+    cycle_number                INT NOT NULL DEFAULT 1,
+    current_offset              INT NOT NULL DEFAULT 0,
+    current_batch_completed_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, category, level)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_flashcard_progress_user
+    ON user_flashcard_progress (user_id, category, level);
+
+CREATE TABLE IF NOT EXISTS user_unremembered_flashcards (
+    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    flashcard_id UUID NOT NULL REFERENCES flashcards(id) ON DELETE CASCADE,
+    category     VARCHAR(20) NOT NULL CHECK (category IN ('kanji', 'vocab', 'grammar')),
+    level        VARCHAR(20) NOT NULL CHECK (level IN ('basic', 'n5', 'n4', 'n3', 'n2', 'n1')),
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, flashcard_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_unremembered_user_cat
+    ON user_unremembered_flashcards (user_id, category);

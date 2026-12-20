@@ -230,10 +230,14 @@ export default function MockExamPage() {
     <div className="container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Thi Thử Trắc Nghiệm</h1>
-          <p className="page-subtitle">
-            Làm bài tính giờ, không hiện đáp án trước khi nộp bài, chấm điểm thang 10 và xem lại chi tiết.
-          </p>
+          <h1 className="page-title">
+            {phase === 'setup' ? 'Thi Thử Trắc Nghiệm' : `Bài thi: ${examTitle}`}
+          </h1>
+          {phase === 'setup' && (
+            <p className="page-subtitle">
+              Làm bài tính giờ, không hiện đáp án trước khi nộp bài, chấm điểm thang 10 và xem lại chi tiết.
+            </p>
+          )}
         </div>
       </div>
 

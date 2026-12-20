@@ -1,9 +1,14 @@
 import { BookOpenCheck, LogIn, LogOut, Menu } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useFlashcardsNav } from '../context/FlashcardsContext';
+import FlashcardNav from './flashcards/FlashcardNav';
 
 export default function Topbar({ onToggleSidebar }) {
   const { user, isAuthenticated, logout } = useAuth();
+  const location = useLocation();
+  const flashcardsCtx = useFlashcardsNav();
+  const isFlashcardsPage = location.pathname.startsWith('/flashcards');
 
   const initials = user?.full_name
     ? user.full_name
@@ -32,6 +37,20 @@ export default function Topbar({ onToggleSidebar }) {
           <span>Fast Study</span>
         </Link>
       </div>
+
+      {isFlashcardsPage && flashcardsCtx && (
+        <div className="topbar-flashcards-nav">
+          <FlashcardNav
+            mode={flashcardsCtx.navState.mode}
+            activeCategory={flashcardsCtx.navState.category}
+            activeLevel={flashcardsCtx.navState.level}
+            reviewSummary={flashcardsCtx.navState.reviewSummary}
+            isAuthenticated={isAuthenticated}
+            onSelectLearn={(cat, lvl) => flashcardsCtx.onSelectLearn?.(cat, lvl)}
+            onSelectReview={(cat) => flashcardsCtx.onSelectReview?.(cat)}
+          />
+        </div>
+      )}
 
       <div className="topbar-right">
         {isAuthenticated ? (

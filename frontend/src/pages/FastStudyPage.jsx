@@ -305,7 +305,7 @@ export default function FastStudyPage() {
                 Tài liệu câu hỏi (A, B, C, D)
               </label>
               <p className="field-hint">
-                Ví dụ: <code>Câu 1: Đề câu 1</code> rồi các dòng <code>A. Đáp án a</code>{' '}
+                Mẫu đề: <code>Câu 1: Đề câu 1</code> rồi các dòng <code>A. Đáp án a</code>{' '}
                 <code>B. Đáp án b</code> <code>C. Đáp án c</code> <code>D. Đáp án d</code>
               </p>
               <textarea
@@ -323,7 +323,7 @@ export default function FastStudyPage() {
                 Form nhập đáp án
               </label>
               <p className="field-hint">
-                Hỗ trợ: <code>1. C, 2. B</code> hoặc <code>1C 2B</code> hoặc <code>C B D A</code>.
+                Mẫu đáp án: <code>1. C, 2. B</code> hoặc <code>1C 2B</code> hoặc <code>C B D A</code>.
               </p>
               <textarea
                 id="answers-input"

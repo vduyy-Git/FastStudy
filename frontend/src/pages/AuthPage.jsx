@@ -144,7 +144,7 @@ export default function AuthPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="ban@example.com"
+                placeholder="ban@gmail.com"
               />
             </div>
 

@@ -1,4 +1,4 @@
-import { ClipboardCheck, FolderOpen, Sparkles, X } from 'lucide-react';
+import { ClipboardCheck, FolderOpen, Languages, Sparkles, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -21,7 +21,7 @@ export default function Sidebar({ isOpen, onClose }) {
             className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
           >
             <Sparkles size={18} />
-            <span>Ôn thi (Fast Study)</span>
+            <span>Flash study - Ôn thi trắc nghiệm</span>
           </NavLink>
 
           <NavLink
@@ -30,7 +30,7 @@ export default function Sidebar({ isOpen, onClose }) {
             className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
           >
             <ClipboardCheck size={18} />
-            <span>Bài kiểm tra / Thi thử</span>
+            <span>Bài kiểm tra</span>
           </NavLink>
 
           <NavLink
@@ -40,6 +40,15 @@ export default function Sidebar({ isOpen, onClose }) {
           >
             <FolderOpen size={18} />
             <span>Tài liệu &amp; Kho đề</span>
+          </NavLink>
+
+          <NavLink
+            to="/flashcards"
+            onClick={onClose}
+            className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
+          >
+            <Languages size={18} />
+            <span>Flashcards - Học tiếng Nhật</span>
           </NavLink>
         </nav>
       </aside>

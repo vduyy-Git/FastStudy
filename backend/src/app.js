@@ -5,6 +5,7 @@ import { errorMiddleware, notFoundHandler } from './middlewares/errorMiddleware.
 import attemptsRoutes from './modules/attempts/attempts.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import examSetsRoutes from './modules/exam-sets/examSets.routes.js';
+import flashcardsRoutes from './modules/flashcards/flashcards.routes.js';
 import { ApiResponse } from './utils/ApiResponse.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/exam-sets', examSetsRoutes);
 app.use('/api/attempts', attemptsRoutes);
+app.use('/api/flashcards', flashcardsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorMiddleware);

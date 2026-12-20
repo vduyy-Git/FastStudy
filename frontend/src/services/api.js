@@ -112,4 +112,18 @@ export const api = {
   getAttemptDetail: (attemptId) => request(`/attempts/${attemptId}`),
   getMyHistory: () => request('/attempts/history/me'),
   getMyWrongQuestions: (limit = 20) => request(`/attempts/wrong-questions/me?limit=${limit}`),
+
+  // Flashcards - Học tiếng Nhật
+  getFlashcardBatch: (category, level) =>
+    request(`/flashcards/batch?category=${encodeURIComponent(category)}&level=${encodeURIComponent(level)}`),
+  recordFlashcardProgress: (flashcardId, remembered) =>
+    request('/flashcards/progress', { method: 'POST', body: { flashcardId, remembered } }),
+  getFlashcardReviewSummary: () => request('/flashcards/review/summary'),
+  getFlashcardReviewCards: (category) =>
+    request(`/flashcards/review?category=${encodeURIComponent(category)}`),
+  reviewFlashcard: (flashcardId, remembered) =>
+    request(`/flashcards/review/${encodeURIComponent(flashcardId)}`, {
+      method: 'POST',
+      body: { remembered },
+    }),
 };
