@@ -22,6 +22,31 @@ function getLevelLabel(levelKey) {
   return FLASHCARD_LEVELS.find((l) => l.key === levelKey)?.label || levelKey?.toUpperCase();
 }
 
+function extractKanjiKana(kanji, meta) {
+  if (meta?.kana) return meta.kana;
+  if (!kanji) return '';
+
+  const escaped = kanji.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // 1. Prefer exact single-kanji reading in vocab (e.g. "山 (やま) — ngọn núi")
+  if (meta?.vocab) {
+    const vocabMatch = meta.vocab.match(
+      new RegExp(`^${escaped}\\s*[（(]([^/)）]+?)(?:\\s*\\/|[)）])`)
+    );
+    if (vocabMatch?.[1]) return vocabMatch[1].trim();
+  }
+
+  // 2. Fallback to example furigana only when the kanji is NOT part of a preceding kanji compound (e.g. skip 富士山（ふじさん）)
+  if (meta?.example?.jp) {
+    const exMatch = meta.example.jp.match(
+      new RegExp(`(?:^|[^一-龯々])${escaped}[（(]([^）)]+)[）)]`)
+    );
+    if (exMatch?.[1]) return exMatch[1].trim();
+  }
+
+  return '';
+}
+
 export default function FlashcardItem({ card, isFlipped, onFlip }) {
   const [isScrolling, setIsScrolling] = useState(false);
   const scrollTimerRef = useRef(null);
@@ -52,20 +77,35 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
     </div>
   );
 
-  const renderKanjiBack = () => (
-    <div className="fc-back-layout">
-      <div className="fc-back-top">
-        <div className="fc-kanji-small">{card.front_main}</div>
-        {meta.hanViet && <div className="fc-hanviet">{meta.hanViet}</div>}
-        <div className="fc-meaning-sub">{card.back_main}</div>
-      </div>
+  const renderKanjiBack = () => {
+    const kanjiKana = extractKanjiKana(card.front_main, meta);
+
+    return (
+      <div className="fc-back-layout">
+        <div className="fc-back-top">
+          <div className="fc-kanji-small">{card.front_main}</div>
+          {kanjiKana && <div className="fc-kanji-kana">{kanjiKana}</div>}
+          {meta.hanViet && <div className="fc-hanviet">{meta.hanViet}</div>}
+          <div className="fc-meaning-sub">{card.back_main}</div>
+        </div>
 
       <hr className="fc-dashed-divider" />
 
       <div className="fc-back-details">
         {meta.vocab && (
           <div className="fc-detail-block">
-            <div className="fc-detail-label">TỪ VỰNG</div>
+            <div className="fc-detail-label-row">
+              <span className="fc-detail-label">TỪ VỰNG</span>
+              <button
+                type="button"
+                className="fc-inline-speak-btn"
+                title="Nghe từ vựng"
+                aria-label="Nghe từ vựng"
+                onClick={(e) => speakJapanese(meta.vocab.split('—')[0], e)}
+              >
+                <Volume2 size={14} />
+              </button>
+            </div>
             <div className="fc-detail-text">
               {meta.vocab.replace(/\s*\/\s*[a-zA-Z0-9\-'\s]+(?=\))/g, '')}
             </div>
@@ -74,7 +114,20 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
 
         {meta.example && (
           <div className="fc-detail-block">
-            <div className="fc-detail-label">VÍ DỤ</div>
+            <div className="fc-detail-label-row">
+              <span className="fc-detail-label">VÍ DỤ</span>
+              {meta.example.jp && (
+                <button
+                  type="button"
+                  className="fc-inline-speak-btn"
+                  title="Nghe câu ví dụ"
+                  aria-label="Nghe câu ví dụ"
+                  onClick={(e) => speakJapanese(meta.example.jp, e)}
+                >
+                  <Volume2 size={14} />
+                </button>
+              )}
+            </div>
             <div className="fc-example-jp">{meta.example.jp}</div>
             {meta.example.romaji && <div className="fc-example-romaji">{meta.example.romaji}</div>}
             {meta.example.vi && <div className="fc-example-vi">{meta.example.vi}</div>}
@@ -82,7 +135,8 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
         )}
       </div>
     </div>
-  );
+    );
+  };
 
   const renderVocabFront = () => (
     <div className="fc-face-center">
@@ -108,6 +162,20 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
       <div className="fc-back-details">
         {meta.example && (
           <div className="fc-detail-block">
+            <div className="fc-detail-label-row">
+              <span className="fc-detail-label">VÍ DỤ</span>
+              {meta.example.jp && (
+                <button
+                  type="button"
+                  className="fc-inline-speak-btn"
+                  title="Nghe câu ví dụ"
+                  aria-label="Nghe câu ví dụ"
+                  onClick={(e) => speakJapanese(meta.example.jp, e)}
+                >
+                  <Volume2 size={14} />
+                </button>
+              )}
+            </div>
             <div className="fc-example-jp">{meta.example.jp}</div>
             {meta.example.romaji && <div className="fc-example-romaji">{meta.example.romaji}</div>}
             {meta.example.vi && <div className="fc-example-vi">{meta.example.vi}</div>}
@@ -140,7 +208,20 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
         <div className="fc-back-details">
           {examples.length > 0 && (
             <div className="fc-detail-block">
-              <div className="fc-detail-label">VÍ DỤ</div>
+              <div className="fc-detail-label-row">
+                <span className="fc-detail-label">VÍ DỤ</span>
+                {examples[0]?.jp && (
+                  <button
+                    type="button"
+                    className="fc-inline-speak-btn"
+                    title="Nghe câu ví dụ"
+                    aria-label="Nghe câu ví dụ"
+                    onClick={(e) => speakJapanese(examples.map((ex) => ex.jp).join(' '), e)}
+                  >
+                    <Volume2 size={14} />
+                  </button>
+                )}
+              </div>
               {examples.map((ex, idx) => (
                 <div key={idx} style={{ marginBottom: idx < examples.length - 1 ? 8 : 0 }}>
                   <div className="fc-example-jp">{ex.jp}</div>
@@ -164,7 +245,7 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
 
   const frontSpeakText =
     card.category === 'kanji'
-      ? meta.vocab?.split('—')[0] || card.front_main
+      ? card.front_main
       : card.category === 'grammar'
         ? meta.examples?.[0]?.jp || card.front_main
         : '';
@@ -173,7 +254,7 @@ export default function FlashcardItem({ card, isFlipped, onFlip }) {
     card.category === 'vocab'
       ? card.back_main
       : card.category === 'kanji'
-        ? meta.example?.jp || card.front_main
+        ? card.front_main
         : meta.examples?.[0]?.jp || card.front_main;
 
   return (

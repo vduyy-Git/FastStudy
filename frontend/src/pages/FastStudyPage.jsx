@@ -31,7 +31,7 @@ function getGradeLabel(score10) {
 
 function loadSavedState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -41,7 +41,7 @@ function loadSavedState() {
 export default function FastStudyPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const saved = useMemo(() => loadSavedState(), []);
 
   const [rawQuestions, setRawQuestions] = useState(
@@ -59,7 +59,7 @@ export default function FastStudyPage() {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [saveTitle, setSaveTitle] = useState('');
   const [saveTags, setSaveTags] = useState('');
-  const [savePublic, setSavePublic] = useState(true);
+  const [savePublic] = useState(false);
   const [savingToBank, setSavingToBank] = useState(false);
   const [saveMessage, setSaveMessage] = useState(null);
   const [fileLoading, setFileLoading] = useState(false);
@@ -90,10 +90,28 @@ export default function FastStudyPage() {
     }
   }, [location.state]);
 
-  // Persist practice state to localStorage
+  const prevUserIdRef = useRef(user?.id || null);
+
+  // Reset practice state when user logs out or switches account
+  useEffect(() => {
+    const currentUserId = user?.id || null;
+    if (prevUserIdRef.current !== currentUserId) {
+      prevUserIdRef.current = currentUserId;
+      sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+      setRawQuestions(SAMPLE_QUESTIONS_TEXT);
+      setRawAnswers(SAMPLE_ANSWERS_TEXT);
+      setQuizItems([]);
+      setSelections({});
+      setShowSummary(false);
+      setIsInputCollapsed(false);
+    }
+  }, [user?.id]);
+
+  // Persist practice state to sessionStorage (cleared automatically when closing tab/browser)
   useEffect(() => {
     try {
-      localStorage.setItem(
+      sessionStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({ rawQuestions, rawAnswers, quizItems, selections, showSummary })
       );
@@ -234,7 +252,7 @@ export default function FastStudyPage() {
     <div className="container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Ôn thi Trắc Nghiệm (Fast Study)</h1>
+          <h1 className="page-title">Flash study - Ôn thi Trắc Nghiệm</h1>
           <p className="page-subtitle">
             Chọn đúng tích xanh, chọn sai báo đỏ &amp; cho phép chọn lại đến khi thuộc đáp án.
           </p>
@@ -583,14 +601,6 @@ export default function FastStudyPage() {
                   placeholder="Ví dụ: Mạng máy tính, CNTT"
                 />
               </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}>
-                <input
-                  type="checkbox"
-                  checked={savePublic}
-                  onChange={(e) => setSavePublic(e.target.checked)}
-                />
-                Công khai bộ đề trong Kho đề cộng đồng
-              </label>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setShowSaveModal(false)}>
                   Hủy

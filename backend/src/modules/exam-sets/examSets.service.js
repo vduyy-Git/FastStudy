@@ -18,7 +18,7 @@ export const examSetsService = {
     if (!examSet) {
       throw new NotFoundException('Không tìm thấy bộ đề trắc nghiệm');
     }
-    if (!examSet.is_public && examSet.author_id && examSet.author_id !== user?.id && user?.role !== 'admin') {
+    if (examSet.author_id !== user?.id && user?.role !== 'admin') {
       throw new ForbiddenException('Bạn không có quyền truy cập bộ đề riêng tư này');
     }
     return examSet;

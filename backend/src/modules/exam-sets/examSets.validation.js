@@ -39,7 +39,7 @@ export const importExamSetSchema = {
     description: z.string().max(1000).optional(),
     tags: tagsField.default([]),
     defaultDurationMinutes: z.coerce.number().int().min(1).max(300).default(45),
-    isPublic: booleanish.default(true),
+    isPublic: booleanish.default(false),
     shuffleQuestions: booleanish.default(false),
     shuffleOptions: booleanish.default(false),
     rawQuestionsText: z.string().optional(),

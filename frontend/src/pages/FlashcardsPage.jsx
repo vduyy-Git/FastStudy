@@ -15,7 +15,7 @@ const GUEST_PROGRESS_KEY = 'faststudy_flashcards_guest_v1';
 
 function loadGuestIndex(category, level) {
   try {
-    const raw = localStorage.getItem(GUEST_PROGRESS_KEY);
+    const raw = sessionStorage.getItem(GUEST_PROGRESS_KEY);
     if (!raw) return 0;
     const map = JSON.parse(raw);
     return Number(map[`${category}:${level}`] || 0);
@@ -26,10 +26,10 @@ function loadGuestIndex(category, level) {
 
 function saveGuestIndex(category, level, index) {
   try {
-    const raw = localStorage.getItem(GUEST_PROGRESS_KEY);
+    const raw = sessionStorage.getItem(GUEST_PROGRESS_KEY);
     const map = raw ? JSON.parse(raw) : {};
     map[`${category}:${level}`] = index;
-    localStorage.setItem(GUEST_PROGRESS_KEY, JSON.stringify(map));
+    sessionStorage.setItem(GUEST_PROGRESS_KEY, JSON.stringify(map));
   } catch {
     // Ignore storage errors
   }

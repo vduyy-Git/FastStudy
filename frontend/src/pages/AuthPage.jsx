@@ -88,7 +88,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="container">
+    <div className="container" style={{ margin: '0 auto' }}>
       <div className="auth-wrap">
         <div className="section-card">
           <div className="auth-tabs">

@@ -67,7 +67,10 @@ export default function FlashcardNav({
             <button
               type="button"
               className={`fc-nav-trigger ${isActive ? 'active' : ''}`}
-              onClick={() => setOpenMenu((prev) => (prev === cat.key ? null : cat.key))}
+              onClick={() => {
+                if (canHoverOpen()) return;
+                setOpenMenu((prev) => (prev === cat.key ? null : cat.key));
+              }}
               aria-expanded={isOpen}
             >
               <Icon size={16} />
@@ -116,7 +119,10 @@ export default function FlashcardNav({
         <button
           type="button"
           className={`fc-nav-trigger fc-nav-review ${mode === 'review' ? 'active' : ''}`}
-          onClick={() => setOpenMenu((prev) => (prev === 'review' ? null : 'review'))}
+          onClick={() => {
+            if (canHoverOpen()) return;
+            setOpenMenu((prev) => (prev === 'review' ? null : 'review'));
+          }}
           aria-expanded={openMenu === 'review'}
         >
           <RotateCcw size={16} />

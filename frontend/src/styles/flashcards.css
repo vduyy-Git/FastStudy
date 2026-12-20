@@ -2,6 +2,7 @@
 
 .fc-page {
   max-width: 960px;
+  margin: 0 auto;
 }
 
 /* Topbar placement on Desktop + Mobile fallback */
@@ -344,8 +345,8 @@
 /* 3D Flip Card */
 .fc-card-scene {
   width: 100%;
-  max-width: 520px;
-  min-height: 430px;
+  max-width: clamp(460px, 42vw, 680px);
+  min-height: clamp(410px, 64vh, 620px);
   perspective: 1200px;
   cursor: pointer;
   user-select: none;
@@ -355,7 +356,7 @@
 .fc-card-inner {
   position: relative;
   width: 100%;
-  min-height: 430px;
+  min-height: clamp(410px, 64vh, 620px);
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -368,7 +369,7 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  min-height: 430px;
+  min-height: clamp(410px, 64vh, 620px);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background: var(--surface);
@@ -479,10 +480,18 @@
 
 .fc-kanji-small {
   font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-  font-size: 2.6rem;
+  font-size: 3.4rem;
   font-weight: 500;
   line-height: 1.15;
-  color: #94a3b8;
+  color: #64748b;
+}
+
+.fc-kanji-kana {
+  margin-top: 2px;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .fc-hanviet {
@@ -643,6 +652,33 @@
   color: var(--primary);
 }
 
+.fc-detail-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fc-inline-speak-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.fc-inline-speak-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
 .fc-detail-text {
   font-size: 0.98rem;
   color: var(--text);
@@ -674,7 +710,8 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  max-width: 520px;
+  width: 100%;
+  max-width: clamp(460px, 42vw, 680px);
   margin: 0 auto;
 }
 
@@ -707,7 +744,8 @@
 }
 
 .fc-bottom-meta {
-  max-width: 520px;
+  width: 100%;
+  max-width: clamp(460px, 42vw, 680px);
   margin: 14px auto 0;
   display: flex;
   align-items: center;
@@ -850,5 +888,19 @@
 
   .fc-kanji-hero {
     font-size: 4.5rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .fc-kanji-hero {
+    font-size: 7rem;
+  }
+
+  .fc-vocab-meaning-hero {
+    font-size: 2.35rem;
+  }
+
+  .fc-grammar-hero {
+    font-size: 2.5rem;
   }
 }

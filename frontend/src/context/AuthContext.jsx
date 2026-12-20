@@ -72,8 +72,9 @@ export function AuthProvider({ children }) {
   const logout = () => {
     setToken('');
     setUser(null);
-    setStoredToken('');
-    localStorage.removeItem(USER_KEY);
+    setGuestToken('');
+    localStorage.clear();
+    sessionStorage.clear();
   };
 
   const ensureGuestSession = async () => {

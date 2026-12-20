@@ -30,7 +30,7 @@ export default function ExamBankPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [duration, setDuration] = useState(45);
-  const [isPublic, setIsPublic] = useState(true);
+  const [isPublic] = useState(false);
   const [docxFile, setDocxFile] = useState(null);
   const [rawQuestionsText, setRawQuestionsText] = useState('');
   const [rawAnswersText, setRawAnswersText] = useState('');
@@ -372,15 +372,6 @@ export default function ExamBankPage() {
                   placeholder={`1. C\n2. B\n3. D`}
                 />
               </div>
-
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}>
-                <input
-                  type="checkbox"
-                  checked={isPublic}
-                  onChange={(e) => setIsPublic(e.target.checked)}
-                />
-                Công khai bộ đề trong Kho đề
-              </label>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setShowUploadModal(false)}>

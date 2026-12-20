@@ -8,9 +8,9 @@ export const examSetsRepository = {
 
     if (userId) {
       params.push(userId);
-      conditions.push(`(es.is_public = TRUE OR es.author_id = $${params.length})`);
+      conditions.push(`es.author_id = $${params.length}`);
     } else {
-      conditions.push(`es.is_public = TRUE`);
+      conditions.push(`FALSE`);
     }
 
     if (search) {
